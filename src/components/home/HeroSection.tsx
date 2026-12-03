@@ -112,6 +112,15 @@ export default function HeroSection({ children }: HeroSectionProps) {
         initial="hidden"
         animate="visible"
       >
+        {/* Subheading */}
+        <motion.p
+          variants={itemVariants}
+          style={{ transform: "translateZ(35px)" }}
+          className="font-jost text-[#d7b56d] text-xs sm:text-sm md:text-base uppercase tracking-[0.28em] font-medium mb-4 sm:mb-5 drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]"
+        >
+          Welcome to Signature Art Hotel
+        </motion.p>
+
         {/* 3D Headline */}
         <motion.h1
           variants={itemVariants}
