@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatUsdFromPkr } from "@/lib/currency";
 import { 
+  User,
   Users, 
   Calendar as CalendarIcon, 
   BedDouble, 
@@ -216,25 +217,38 @@ export default function SearchResultsClient({
 
             {/* Room Features Pills */}
             <div className="mt-4 flex flex-wrap gap-2 text-[13px] font-jost text-gray-700">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-gray-100 rounded-md">
-                <Users size={13} className="text-[#d7b56d]" /> Max Capacity: {roomCapacity} {roomCapacity === 1 ? 'Guest' : 'Guests'}
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-gray-100 rounded-md font-medium text-gray-800">
+                <User size={14} className="text-[#8f6618] shrink-0" strokeWidth={2.2} /> Max Capacity: {roomCapacity} {roomCapacity === 1 ? 'Guest' : 'Guests'}
               </span>
-              {room.size_sqft && (
+              {Number(room.size_sqft) > 0 && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-gray-100 rounded-md">
-                  <Maximize size={13} className="text-[#d7b56d]" /> {room.size_sqft} sq ft
+                  <Maximize size={13} className="text-[#8f6618]" /> {room.size_sqft} sq ft
                 </span>
               )}
-              {room.amenities && Array.isArray(room.amenities) && room.amenities
-                .filter((a: any) => typeof a === 'string' ? (!a.startsWith('total_rooms:') && !a.startsWith('ical_url:')) : true)
-                .slice(0, 3)
-                .map((amenity, idx) => {
-                  const parsed = parseAmenity(amenity);
-                  return (
-                    <span key={idx} className="inline-flex items-center gap-1.5 px-3 py-1 bg-gray-100 rounded-md text-[12px]">
-                      <span className="text-[#d7b56d] flex items-center">{getAmenityIcon(parsed, 13)}</span> {parsed.name}
-                    </span>
-                  );
-                })}
+              {room.amenities && Array.isArray(room.amenities) && (() => {
+                const getPriority = (name: string) => {
+                  const n = name.toLowerCase();
+                  if (n.includes("air conditioning") || n === "ac" || n.includes("a/c")) return 1;
+                  if (n.includes("washroom") || n.includes("shower") || n.includes("bath")) return 2;
+                  if (n.includes("terrace") || n.includes("balcony")) return 3;
+                  if (n.includes("wifi") || n.includes("wi-fi")) return 4;
+                  if (n.includes("security")) return 5;
+                  return 10;
+                };
+
+                const parsedAmenities = room.amenities
+                  .filter((a: any) => typeof a === 'string' ? (!a.startsWith('total_rooms:') && !a.startsWith('ical_url:')) : true)
+                  .map((a) => parseAmenity(a))
+                  .filter((a) => a.name && a.name.trim().length > 0)
+                  .sort((a, b) => getPriority(a.name) - getPriority(b.name))
+                  .slice(0, 5);
+
+                return parsedAmenities.map((parsed, idx) => (
+                  <span key={idx} className="inline-flex items-center gap-1.5 px-3 py-1 bg-gray-100 rounded-md text-[12px]">
+                    <span className="text-[#8f6618] flex items-center">{getAmenityIcon(parsed, 14)}</span> {parsed.name}
+                  </span>
+                ));
+              })()}
             </div>
 
             {/* Included Perks */}
