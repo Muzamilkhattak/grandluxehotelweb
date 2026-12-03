@@ -3,7 +3,7 @@ import { createClient } from "@/utils/supabase/server";
 import { cookies } from "next/headers";
 import SearchResultsClient, { SearchRoom } from "@/components/search/SearchResultsClient";
 import { getRoomTotalCount } from "@/utils/room-inventory";
-import { Sparkles, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -113,14 +113,6 @@ export default async function SearchPage({
         <div className="absolute top-1/4 left-1/3 w-[500px] h-[500px] bg-[#d7b56d]/15 rounded-full blur-[140px] pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 relative z-20 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md mb-4">
-            <Sparkles size={14} className="text-[#d7b56d]" />
-            <span className="font-vogue text-[#d7b56d] tracking-[0.22em] uppercase text-[11px] font-semibold">
-              Live Availability
-            </span>
-            <Sparkles size={14} className="text-[#d7b56d]" />
-          </div>
-
           <h1 className="font-marcellus text-3xl sm:text-5xl md:text-6xl text-white font-normal mb-3">
             Welcome to Signature Art Hotel Suites
           </h1>
