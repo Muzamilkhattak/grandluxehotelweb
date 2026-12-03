@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Search, SlidersHorizontal, Users } from "lucide-react";
 import BookingModal from "@/components/booking/BookingModal";
 import { getAmenityIcon, parseAmenity } from "@/components/ui/AmenityIcon";
+import { formatUsdFromPkr } from "@/lib/currency";
 
 export type Room = {
   id: string;
@@ -123,7 +124,13 @@ export default function AccommodationsClient({ initialRooms }: { initialRooms: R
                 </div>
               </div>
               <div className="p-[32px] flex flex-col flex-1">
-                <div className="font-jost text-[16px] text-muted mb-2">From PKR {room.price_per_night} / night</div>
+                <div className="font-jost text-[16px] text-muted mb-2">
+                  From PKR {Number(room.price_per_night || 0).toLocaleString()}{" "}
+                  <span className="text-[#8f6618] font-semibold">
+                    ({formatUsdFromPkr(room.price_per_night)} USD)
+                  </span>{" "}
+                  / night
+                </div>
                 <h3 className="font-marcellus text-[32px] text-primary mb-4 leading-[1.3]">{room.title}</h3>
                 <p className="font-jost text-[18px] text-muted mb-8 leading-[1.66] line-clamp-3">
                   {room.description || "Experience refined elegance and modern comfort in our signature luxury suites."}

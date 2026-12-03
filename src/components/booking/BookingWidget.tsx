@@ -6,6 +6,7 @@ import {
   checkRoomAvailabilityAction, 
   getRoomBookedDatesAction 
 } from "@/app/actions/booking";
+import { formatUsdFromPkr } from "@/lib/currency";
 import { 
   CheckCircle, 
   AlertTriangle,
@@ -274,10 +275,13 @@ export default function BookingWidget({ room }: { room: any }) {
           </p>
         </div>
         <div className="text-right">
-          <div className="font-marcellus text-[26px] md:text-[28px] text-[#FFFFFF] leading-none">
+          <div className="font-marcellus text-[24px] md:text-[26px] text-[#FFFFFF] leading-none">
             PKR {Number(room.price_per_night || 0).toLocaleString()}
           </div>
-          <div className="text-[11px] font-jost uppercase tracking-wider text-[#FFFFFF]/60 mt-1">
+          <div className="font-jost text-[13px] font-semibold text-[#d7b56d] mt-1">
+            ({formatUsdFromPkr(room.price_per_night)} USD)
+          </div>
+          <div className="text-[11px] font-jost uppercase tracking-wider text-[#FFFFFF]/60 mt-0.5">
             / night
           </div>
         </div>
@@ -435,7 +439,14 @@ export default function BookingWidget({ room }: { room: any }) {
             </div>
             <div className="flex justify-between items-baseline font-marcellus">
               <span className="text-[17px] text-[#FFFFFF]">Total Cost:</span>
-              <span className="text-[22px] font-semibold text-[#d7b56d]">${totalAmount.toLocaleString()}</span>
+              <div className="text-right">
+                <span className="text-[20px] font-semibold text-[#d7b56d] block leading-tight">
+                  PKR {totalAmount.toLocaleString()}
+                </span>
+                <span className="font-jost text-[12px] text-[#FFFFFF]/70">
+                  ({formatUsdFromPkr(totalAmount)} USD)
+                </span>
+              </div>
             </div>
           </div>
         )}

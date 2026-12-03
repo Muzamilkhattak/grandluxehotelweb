@@ -8,6 +8,7 @@ import {
   checkRoomAvailabilityAction, 
   getRoomBookedDatesAction 
 } from "@/app/actions/booking";
+import { formatUsdFromPkr } from "@/lib/currency";
 import { 
   X, 
   User, 
@@ -249,7 +250,9 @@ export default function BookingModal({
             Reserve {room.title}
           </h2>
           <p className="font-jost text-[#000000] font-semibold text-[15px] mb-6">
-            PKR {Number(room.price_per_night || 0).toLocaleString()} <span className="text-[13px] font-normal text-[#000000] uppercase">/ night</span>
+            PKR {Number(room.price_per_night || 0).toLocaleString()}{" "}
+            <span className="text-[#8f6618]">({formatUsdFromPkr(room.price_per_night)} USD)</span>{" "}
+            <span className="text-[13px] font-normal text-[#000000] uppercase">/ night</span>
           </p>
 
           {message && (

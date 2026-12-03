@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { formatUsdFromPkr } from "@/lib/currency";
 import { 
   Users, 
   Calendar as CalendarIcon, 
@@ -196,10 +197,13 @@ export default function SearchResultsClient({
               <div className="text-right">
                 <span className="text-xs font-jost text-gray-500 uppercase tracking-wider block">Daily Rate</span>
                 <div className="font-marcellus text-2xl sm:text-3xl text-gray-900 font-bold">
-                  PKR {room.price_per_night?.toLocaleString()}
+                  PKR {room.price_per_night?.toLocaleString()}{" "}
+                  <span className="font-jost text-sm font-semibold text-[#8f6618]">
+                    ({formatUsdFromPkr(room.price_per_night)} USD)
+                  </span>
                 </div>
                 <span className="text-[12.5px] font-jost text-[#8f6618] font-semibold block mt-0.5">
-                  Total for {nights} {nights === 1 ? 'day' : 'days'}: PKR {totalStayPrice.toLocaleString()}
+                  Total for {nights} {nights === 1 ? 'day' : 'days'}: PKR {totalStayPrice.toLocaleString()} ({formatUsdFromPkr(totalStayPrice)} USD)
                 </span>
               </div>
             </div>

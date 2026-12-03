@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import BookingModal from "@/components/booking/BookingModal";
 import { ChevronLeft, ChevronRight, CalendarX, User, ArrowDown } from "lucide-react";
+import { formatUsdFromPkr } from "@/lib/currency";
 
 export type Room = {
   id: string;
@@ -344,11 +345,14 @@ const RoomCardItem = React.memo(function RoomCardItem({
             </div>
 
             {/* Price per night */}
-            <div className="flex items-baseline mt-0.5 mb-1.5">
+            <div className="flex items-baseline flex-wrap gap-x-2 mt-0.5 mb-1.5">
               <span className="font-jost font-bold text-white text-xl sm:text-2xl md:text-[26px] tracking-tight leading-none">
                 {formatRoomPrice(room.price_per_night)}
               </span>
-              <span className="font-jost text-white/60 text-xs sm:text-[13px] font-normal ml-1.5">
+              <span className="font-jost font-semibold text-[#d7b56d] text-xs sm:text-sm leading-none">
+                ({formatUsdFromPkr(room.price_per_night)} USD)
+              </span>
+              <span className="font-jost text-white/60 text-xs sm:text-[13px] font-normal">
                 / night
               </span>
             </div>

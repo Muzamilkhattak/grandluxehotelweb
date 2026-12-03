@@ -10,6 +10,7 @@ import {
   checkRoomAvailabilityAction 
 } from "@/app/actions/booking";
 import { HotelSettings } from "@/app/actions/admin-settings";
+import { formatUsdFromPkr } from "@/lib/currency";
 import { 
   Building2, 
   CreditCard, 
@@ -858,7 +859,11 @@ export default function BookingPageClient({
 
               <div className="flex items-center justify-between text-sm py-2 border-b border-gray-100">
                 <span className="text-gray-600">Daily Rate</span>
-                <span className="font-semibold text-gray-900">PKR {room.price_per_night?.toLocaleString()} <span className="text-xs text-gray-500 font-normal">/ day</span></span>
+                <span className="font-semibold text-gray-900">
+                  PKR {room.price_per_night?.toLocaleString()}{" "}
+                  <span className="text-[#8f6618]">({formatUsdFromPkr(room.price_per_night)} USD)</span>{" "}
+                  <span className="text-xs text-gray-500 font-normal">/ day</span>
+                </span>
               </div>
 
               {/* Explicit calculation breakdown */}
@@ -874,9 +879,14 @@ export default function BookingPageClient({
                   <span className="font-bold text-gray-900 block leading-tight">Total Payable:</span>
                   <span className="text-[11px] text-gray-500 font-normal">Based on {nights} {nights === 1 ? 'day stay' : 'days stay'}</span>
                 </div>
-                <span className="font-marcellus text-2xl font-bold text-gray-900">
-                  PKR {totalAmount.toLocaleString()}
-                </span>
+                <div className="text-right">
+                  <span className="font-marcellus text-2xl font-bold text-gray-900 block">
+                    PKR {totalAmount.toLocaleString()}
+                  </span>
+                  <span className="text-xs font-semibold text-[#8f6618] block">
+                    ({formatUsdFromPkr(totalAmount)} USD)
+                  </span>
+                </div>
               </div>
 
               {/* Guarantees */}
