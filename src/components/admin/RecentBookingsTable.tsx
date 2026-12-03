@@ -1,9 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Search, ChevronDown, CheckCircle2, Clock, CalendarX, User } from "lucide-react";
-import Image from "next/image";
+import { Search, CheckCircle2, Receipt, ExternalLink, X } from "lucide-react";
 import { updateBookingStatus } from "@/app/actions/admin-bookings";
+
+function extractReceiptUrl(booking: any): string | null {
+  if (booking?.receipt_url) return booking.receipt_url;
+  if (!booking?.notes || typeof booking.notes !== "string") return null;
+  const match = booking.notes.match(/Payment Receipt:\s*(https?:\/\/[^\s\n]+|\/[^\s\n]+)/i);
+  return match ? match[1].trim() : null;
+}
 
 export default function RecentBookingsTable({ initialBookings }: { initialBookings: any[] }) {
   const [bookings, setBookings] = useState(initialBookings);
@@ -11,6 +17,7 @@ export default function RecentBookingsTable({ initialBookings }: { initialBookin
   const [searchQuery, setSearchQuery] = useState("");
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [previewSlip, setPreviewSlip] = useState<{ url: string; guestName: string; amount: number; roomTitle: string } | null>(null);
 
   useEffect(() => {
     setBookings(initialBookings);
@@ -97,6 +104,7 @@ export default function RecentBookingsTable({ initialBookings }: { initialBookin
                 <th className="px-4 py-3">Accommodation</th>
                 <th className="px-4 py-3">Dates</th>
                 <th className="px-4 py-3 text-right">Total</th>
+                <th className="px-4 py-3">Payment Slip</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
@@ -148,6 +156,37 @@ export default function RecentBookingsTable({ initialBookings }: { initialBookin
                       PKR {Number(booking.total_amount || 0).toLocaleString()}
                     </td>
 
+                    {/* Payment Slip / Receipt */}
+                    <td className="px-4 py-3.5">
+                      {(() => {
+                        const slipUrl = extractReceiptUrl(booking);
+                        if (!slipUrl) {
+                          return (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-zinc-100 text-zinc-500">
+                              {booking.payment_status === "pay_on_arrival" ? "Pay on Arrival" : "No Slip"}
+                            </span>
+                          );
+                        }
+                        return (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPreviewSlip({
+                                url: slipUrl,
+                                guestName: booking.guest_name || "Guest",
+                                amount: Number(booking.total_amount || 0),
+                                roomTitle: booking.rooms?.title || "Luxury Suite",
+                              })
+                            }
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 transition-colors cursor-pointer"
+                          >
+                            <Receipt size={13} className="text-amber-600 shrink-0" />
+                            <span>View Slip</span>
+                          </button>
+                        );
+                      })()}
+                    </td>
+
                     {/* Status Badge */}
                     <td className="px-4 py-3.5">
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium border capitalize ${statusStyle}`}>
@@ -177,7 +216,7 @@ export default function RecentBookingsTable({ initialBookings }: { initialBookin
 
               {filteredBookings.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center text-zinc-400 text-xs">
+                  <td colSpan={7} className="px-4 py-12 text-center text-zinc-400 text-xs">
                     No reservations found matching the current filters.
                   </td>
                 </tr>
@@ -186,6 +225,65 @@ export default function RecentBookingsTable({ initialBookings }: { initialBookin
           </table>
         </div>
       </div>
+
+      {/* Payment Slip Preview Modal */}
+      {previewSlip && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setPreviewSlip(null)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-zinc-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-zinc-200 flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-semibold text-zinc-900">
+                  Payment Receipt — {previewSlip.guestName}
+                </h3>
+                <p className="text-xs text-zinc-500 mt-0.5">
+                  {previewSlip.roomTitle} • PKR {previewSlip.amount.toLocaleString()}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewSlip(null)}
+                className="text-zinc-400 hover:text-zinc-700 p-1 rounded-lg cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="p-4 bg-zinc-50 flex items-center justify-center max-h-[65vh] overflow-auto">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={previewSlip.url}
+                alt={`Payment slip for ${previewSlip.guestName}`}
+                className="max-w-full max-h-[58vh] object-contain rounded-lg border border-zinc-200 shadow-xs"
+              />
+            </div>
+
+            <div className="px-5 py-3.5 border-t border-zinc-200 bg-white flex items-center justify-end gap-3">
+              <a
+                href={previewSlip.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 hover:text-zinc-900 bg-zinc-100 hover:bg-zinc-200 px-3.5 py-2 rounded-lg transition-colors"
+              >
+                <ExternalLink size={13} />
+                <span>Open Full Image</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => setPreviewSlip(null)}
+                className="px-4 py-2 text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-white rounded-lg cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
