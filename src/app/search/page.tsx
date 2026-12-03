@@ -122,7 +122,7 @@ export default async function SearchPage({
           </div>
 
           <h1 className="font-marcellus text-3xl sm:text-5xl md:text-6xl text-white font-normal mb-3">
-            Available Suites & Accommodations
+            Welcome to Signature Art Hotel Suites
           </h1>
           <p className="font-jost text-gray-300 text-sm sm:text-base max-w-xl mx-auto">
             Personalized suite recommendations matched to your travel dates and party size with guaranteed best rates.
