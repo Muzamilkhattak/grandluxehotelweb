@@ -14,7 +14,9 @@ import {
   UserCircle, 
   ImageIcon, 
   UtensilsCrossed,
-  Sparkles
+  Sparkles,
+  Tag,
+  Briefcase
 } from "lucide-react";
 import { logoutAdminAction } from "@/app/actions/admin-auth";
 
@@ -28,6 +30,8 @@ export default function AdminSidebar() {
     { href: "/admin/rooms/new", icon: <PlusCircle size={16} strokeWidth={1.75} />, label: "Add room" },
     { href: "/admin/amenities", icon: <Sparkles size={16} strokeWidth={1.75} />, label: "Amenities" },
     { href: "/admin/restaurant", icon: <UtensilsCrossed size={16} strokeWidth={1.75} />, label: "Restaurant & menu" },
+    { href: "/admin/offers", icon: <Tag size={16} strokeWidth={1.75} />, label: "Offers & banners" },
+    { href: "/admin/careers", icon: <Briefcase size={16} strokeWidth={1.75} />, label: "Careers" },
     { href: "/admin/gallery", icon: <ImageIcon size={16} strokeWidth={1.75} />, label: "Media gallery" },
     { href: "/admin/guests", icon: <Users size={16} strokeWidth={1.75} />, label: "Guest directory" },
     { href: "/admin/settings", icon: <Settings size={16} strokeWidth={1.75} />, label: "Hotel settings" },

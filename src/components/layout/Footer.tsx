@@ -72,6 +72,9 @@ export default function Footer() {
             <Link href="/rooms" className="hover:text-[#d7b56d] transition-colors">
               Rooms
             </Link>
+            <Link href="/offers" className="hover:text-[#d7b56d] transition-colors">
+              Offers
+            </Link>
             <Link href="/services" className="hover:text-[#d7b56d] transition-colors">
               Services
             </Link>
@@ -80,6 +83,9 @@ export default function Footer() {
             </Link>
             <Link href="/gallery" className="hover:text-[#d7b56d] transition-colors">
               Gallery
+            </Link>
+            <Link href="/careers" className="hover:text-[#d7b56d] transition-colors">
+              Careers
             </Link>
             <Link href="/contact" className="hover:text-[#d7b56d] transition-colors">
               Contact

@@ -100,9 +100,11 @@ export default function Header() {
   const navLinks = [
     { name: "Home", href: "/" },
     { name: "Suites & Accommodations", href: "/rooms" },
+    { name: "Exclusive Offers", href: "/offers" },
     { name: "Fine Dining & Bar", href: "/restaurant" },
     { name: "Curated Experiences", href: "/services" },
     { name: "Gallery & Architecture", href: "/gallery" },
+    { name: "Careers", href: "/careers" },
     { name: "About Us", href: "/about" },
     { name: "Contact & Concierge", href: "/contact" },
   ];
