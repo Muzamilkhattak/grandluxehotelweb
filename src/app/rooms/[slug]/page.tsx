@@ -165,6 +165,11 @@ export default async function RoomDetailPage({ params }: { params: Promise<{ slu
               <div className="flex items-center gap-2.5 bg-white border border-[#d7b56d]/20 px-5 py-2.5 text-[12px] uppercase tracking-[0.1em] text-[#000000] shadow-sm">
                 <Users size={16} className="text-[#d7b56d]" /> Up to {room.capacity} Guests
               </div>
+              {Number(room.size_sqft) > 0 && (
+                <div className="flex items-center gap-2.5 bg-white border border-[#d7b56d]/20 px-5 py-2.5 text-[12px] uppercase tracking-[0.1em] text-[#000000] shadow-sm">
+                  <Maximize size={16} className="text-[#d7b56d]" /> {room.size_sqft} sq ft
+                </div>
+              )}
               <div className="flex items-center gap-2 bg-[#000000] border border-[#d7b56d]/40 px-5 py-2.5 text-[13px] tracking-[0.06em] text-[#FFFFFF] shadow-sm">
                 <span className="font-semibold">PKR {Number(room.price_per_night || 0).toLocaleString()}</span>
                 <span className="text-[#d7b56d] font-semibold">({formatUsdFromPkr(room.price_per_night)} USD)</span>

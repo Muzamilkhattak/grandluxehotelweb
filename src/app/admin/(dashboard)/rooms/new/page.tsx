@@ -251,6 +251,17 @@ export default function NewRoomPage() {
                 />
               </div>
 
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[13px] font-semibold text-zinc-900">Room Size (sq ft)</label>
+                <input 
+                  name="size_sqft" 
+                  type="number" 
+                  min={0}
+                  placeholder="e.g. 450"
+                  className="w-full bg-white border border-zinc-200 rounded-lg px-3 py-1.5 text-[13px] text-zinc-700 focus:outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
+                />
+              </div>
+
               {/* NEW FIELD: Total Available Quantity in Hotel */}
               <div className="flex flex-col gap-1.5 col-span-full border-t border-zinc-200/80 pt-4 mt-2">
                 <label className="text-[13px] font-semibold text-zinc-700 flex items-center gap-1.5">
