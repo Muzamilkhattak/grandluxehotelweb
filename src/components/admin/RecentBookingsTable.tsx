@@ -1,8 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Search, CheckCircle2, Receipt, ExternalLink, X } from "lucide-react";
-import { updateBookingStatus } from "@/app/actions/admin-bookings";
+import { Search, CheckCircle2, Receipt, ExternalLink, X, Edit3, Trash2, Loader2, AlertTriangle } from "lucide-react";
+import {
+  updateBookingStatus,
+  updateBookingDetails,
+  deleteBookingAction,
+} from "@/app/actions/admin-bookings";
 
 function extractReceiptUrl(booking: any): string | null {
   if (booking?.receipt_url) return booking.receipt_url;
@@ -18,6 +22,77 @@ export default function RecentBookingsTable({ initialBookings }: { initialBookin
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [previewSlip, setPreviewSlip] = useState<{ url: string; guestName: string; amount: number; roomTitle: string } | null>(null);
+  const [editingBooking, setEditingBooking] = useState<any | null>(null);
+  const [editForm, setEditForm] = useState({
+    guest_name: "",
+    guest_email: "",
+    guest_phone: "",
+    check_in: "",
+    check_out: "",
+    total_amount: 0,
+    status: "pending",
+    payment_status: "pay_on_arrival",
+    notes: "",
+  });
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [editError, setEditError] = useState("");
+  const [deletingBooking, setDeletingBooking] = useState<any | null>(null);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+
+  const openEditModal = (booking: any) => {
+    setEditingBooking(booking);
+    setEditError("");
+    setEditForm({
+      guest_name: booking.guest_name || "",
+      guest_email: booking.guest_email || "",
+      guest_phone: booking.guest_phone || "",
+      check_in: booking.check_in ? String(booking.check_in).slice(0, 10) : "",
+      check_out: booking.check_out ? String(booking.check_out).slice(0, 10) : "",
+      total_amount: Number(booking.total_amount || 0),
+      status: booking.status || "pending",
+      payment_status: booking.payment_status || "pay_on_arrival",
+      notes: booking.notes || "",
+    });
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingBooking) return;
+    setSavingEdit(true);
+    setEditError("");
+
+    const res = await updateBookingDetails(editingBooking.id, editForm);
+    setSavingEdit(false);
+
+    if (res.success && res.booking) {
+      setBookings((prev) =>
+        prev.map((b) => (b.id === editingBooking.id ? res.booking : b))
+      );
+      setEditingBooking(null);
+      setToast("Reservation updated successfully");
+      setTimeout(() => setToast(null), 3000);
+    } else {
+      setEditError(res.error || "Failed to update reservation.");
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingBooking) return;
+    setConfirmingDelete(true);
+    const res = await deleteBookingAction(deletingBooking.id);
+    setConfirmingDelete(false);
+
+    if (res.success) {
+      setBookings((prev) => prev.filter((b) => b.id !== deletingBooking.id));
+      setDeletingBooking(null);
+      setToast("Reservation deleted");
+      setTimeout(() => setToast(null), 3000);
+    } else {
+      setToast(`Error: ${res.error || "Failed to delete reservation"}`);
+      setDeletingBooking(null);
+      setTimeout(() => setToast(null), 4000);
+    }
+  };
 
   useEffect(() => {
     setBookings(initialBookings);
@@ -197,18 +272,36 @@ export default function RecentBookingsTable({ initialBookings }: { initialBookin
                       </span>
                     </td>
 
-                    {/* Quick Status Action */}
+                    {/* Quick Status, Edit & Delete Actions */}
                     <td className="px-4 py-3.5 text-right">
-                      <select
-                        value={booking.status}
-                        disabled={processingId === booking.id}
-                        onChange={(e) => handleStatusChange(booking.id, e.target.value)}
-                        className="h-7 text-xs bg-white border border-zinc-200 rounded-md px-2 text-zinc-700 focus:outline-none focus:border-zinc-400 cursor-pointer disabled:opacity-50"
-                      >
-                        <option value="confirmed">Confirmed</option>
-                        <option value="pending">Pending</option>
-                        <option value="cancelled">Cancelled</option>
-                      </select>
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        <select
+                          value={booking.status}
+                          disabled={processingId === booking.id}
+                          onChange={(e) => handleStatusChange(booking.id, e.target.value)}
+                          className="h-7 text-xs bg-white border border-zinc-200 rounded-md px-2 text-zinc-700 focus:outline-none focus:border-zinc-400 cursor-pointer disabled:opacity-50"
+                        >
+                          <option value="confirmed">Confirmed</option>
+                          <option value="pending">Pending</option>
+                          <option value="cancelled">Cancelled</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(booking)}
+                          title="Edit reservation"
+                          className="h-7 w-7 inline-flex items-center justify-center rounded-md border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-600 hover:text-zinc-900 transition-colors cursor-pointer"
+                        >
+                          <Edit3 size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeletingBooking(booking)}
+                          title="Delete reservation"
+                          className="h-7 w-7 inline-flex items-center justify-center rounded-md border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-600 hover:text-rose-700 transition-colors cursor-pointer"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );
@@ -279,6 +372,233 @@ export default function RecentBookingsTable({ initialBookings }: { initialBookin
                 className="px-4 py-2 text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-white rounded-lg cursor-pointer"
               >
                 Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Reservation Modal */}
+      {editingBooking && (
+        <div
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => !savingEdit && setEditingBooking(null)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-zinc-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-zinc-200 flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-semibold text-zinc-900">
+                  Edit Reservation
+                </h3>
+                <p className="text-xs text-zinc-500 mt-0.5">
+                  {editingBooking.rooms?.title || "Luxury Suite"}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={savingEdit}
+                onClick={() => setEditingBooking(null)}
+                className="text-zinc-400 hover:text-zinc-700 p-1 rounded-lg cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+              {editError && (
+                <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-rose-700 text-xs font-medium">
+                  {editError}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-600 mb-1">
+                    Guest Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editForm.guest_name}
+                    onChange={(e) => setEditForm((p) => ({ ...p, guest_name: e.target.value }))}
+                    className="w-full px-3 py-2 text-xs border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-600 mb-1">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    value={editForm.guest_email}
+                    onChange={(e) => setEditForm((p) => ({ ...p, guest_email: e.target.value }))}
+                    className="w-full px-3 py-2 text-xs border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-600 mb-1">
+                    Phone Number
+                  </label>
+                  <input
+                    type="text"
+                    value={editForm.guest_phone}
+                    onChange={(e) => setEditForm((p) => ({ ...p, guest_phone: e.target.value }))}
+                    className="w-full px-3 py-2 text-xs border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-600 mb-1">
+                    Check-in Date *
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={editForm.check_in}
+                    onChange={(e) => setEditForm((p) => ({ ...p, check_in: e.target.value }))}
+                    className="w-full px-3 py-2 text-xs border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-600 mb-1">
+                    Check-out Date *
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={editForm.check_out}
+                    onChange={(e) => setEditForm((p) => ({ ...p, check_out: e.target.value }))}
+                    className="w-full px-3 py-2 text-xs border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-600 mb-1">
+                    Total Amount (PKR) *
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min={0}
+                    value={editForm.total_amount}
+                    onChange={(e) =>
+                      setEditForm((p) => ({ ...p, total_amount: Number(e.target.value) || 0 }))
+                    }
+                    className="w-full px-3 py-2 text-xs border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-600 mb-1">
+                    Reservation Status
+                  </label>
+                  <select
+                    value={editForm.status}
+                    onChange={(e) => setEditForm((p) => ({ ...p, status: e.target.value }))}
+                    className="w-full px-3 py-2 text-xs border border-zinc-200 rounded-lg bg-white focus:outline-none focus:border-zinc-900"
+                  >
+                    <option value="confirmed">Confirmed</option>
+                    <option value="pending">Pending</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-600 mb-1">
+                    Payment Status
+                  </label>
+                  <select
+                    value={editForm.payment_status}
+                    onChange={(e) => setEditForm((p) => ({ ...p, payment_status: e.target.value }))}
+                    className="w-full px-3 py-2 text-xs border border-zinc-200 rounded-lg bg-white focus:outline-none focus:border-zinc-900"
+                  >
+                    <option value="paid">Paid / Slip Uploaded</option>
+                    <option value="pay_on_arrival">Pay on Arrival</option>
+                  </select>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-600 mb-1">
+                    Notes &amp; Special Requests
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={editForm.notes}
+                    onChange={(e) => setEditForm((p) => ({ ...p, notes: e.target.value }))}
+                    className="w-full px-3 py-2 text-xs border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900 resize-y"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-zinc-100 flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  disabled={savingEdit}
+                  onClick={() => setEditingBooking(null)}
+                  className="px-4 py-2 text-xs font-medium text-zinc-600 hover:bg-zinc-100 rounded-lg cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEdit}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-white rounded-lg cursor-pointer disabled:opacity-60"
+                >
+                  {savingEdit && <Loader2 size={13} className="animate-spin" />}
+                  <span>Save Changes</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Reservation Confirmation Modal */}
+      {deletingBooking && (
+        <div
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => !confirmingDelete && setDeletingBooking(null)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-zinc-200 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                <AlertTriangle size={18} />
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-zinc-900">Delete Reservation?</h3>
+                <p className="text-xs text-zinc-500 mt-1 leading-relaxed">
+                  Are you sure you want to permanently delete the reservation for{" "}
+                  <strong className="text-zinc-800">{deletingBooking.guest_name}</strong>? This action cannot be undone.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                disabled={confirmingDelete}
+                onClick={() => setDeletingBooking(null)}
+                className="px-4 py-2 text-xs font-medium text-zinc-600 hover:bg-zinc-100 rounded-lg cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={confirmingDelete}
+                onClick={handleConfirmDelete}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-rose-600 hover:bg-rose-700 text-white rounded-lg cursor-pointer disabled:opacity-60"
+              >
+                {confirmingDelete && <Loader2 size={13} className="animate-spin" />}
+                <span>Delete Reservation</span>
               </button>
             </div>
           </div>
