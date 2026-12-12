@@ -20,7 +20,7 @@ function buildRoomPayload(formData: FormData) {
   const max_children = !isNaN(rawChildren) && rawChildren >= 0 ? rawChildren : 0;
   const capacity = max_adults + max_children;
 
-  const bed_type = (formData.get("bed_type") as string) || "Standard Bed";
+  const bed_type = (formData.get("bed_type") as string) || "";
   const size_sqft = parseInt(formData.get("size_sqft") as string, 10) || 0;
   const total_rooms = parseInt(formData.get("total_rooms") as string, 10) || 1;
   const ical_url = formData.get("ical_url") as string;

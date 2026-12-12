@@ -190,7 +190,7 @@ export default function SearchResultsClient({
             <span className="flex items-center gap-1">
               <DoorOpen size={14} className="text-[#d7b56d]" /> {totalRoomsInCategory} {totalRoomsInCategory === 1 ? "Room" : "Rooms"}
             </span>
-            {room.bed_type && (
+            {room.bed_type && room.bed_type.trim().toLowerCase() !== "standard bed" && (
               <>
                 <span>•</span>
                 <span className="flex items-center gap-1">

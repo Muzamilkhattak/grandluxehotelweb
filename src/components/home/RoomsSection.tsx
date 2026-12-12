@@ -332,7 +332,7 @@ const RoomCardItem = React.memo(function RoomCardItem({
                   {getRoomTotalCount(room)} {getRoomTotalCount(room) === 1 ? "Room" : "Rooms"}
                 </span>
               </div>
-              {room.bed_type && (
+              {room.bed_type && room.bed_type.trim().toLowerCase() !== "standard bed" && (
                 <span className="font-jost text-white/50 text-[11px] sm:text-xs tracking-wide truncate">
                   • {room.bed_type}
                 </span>

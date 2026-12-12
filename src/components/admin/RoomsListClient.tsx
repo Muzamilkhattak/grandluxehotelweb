@@ -131,7 +131,8 @@ export default function RoomsListClient({ initialRooms }: { initialRooms: RoomIt
                 <div className="p-4">
                   <h3 className="text-sm font-semibold text-zinc-900 truncate">{room.title}</h3>
                   <div className="mt-1 text-xs text-zinc-500">
-                    {formatRoomCapacity(room)} • {room.bed_type || "King bed"}
+                    {formatRoomCapacity(room)}
+                    {room.bed_type && room.bed_type.trim().toLowerCase() !== "standard bed" ? ` • ${room.bed_type}` : ""}
                   </div>
                   <div className="mt-2 text-sm font-semibold text-zinc-900 tabular-nums">
                     PKR {Number(room.price_per_night || 0).toLocaleString()} 
