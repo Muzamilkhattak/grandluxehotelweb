@@ -3,10 +3,16 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Search, SlidersHorizontal, Users } from "lucide-react";
+import { Search, SlidersHorizontal, Users, DoorOpen } from "lucide-react";
 import BookingModal from "@/components/booking/BookingModal";
 import { getAmenityIcon, parseAmenity } from "@/components/ui/AmenityIcon";
 import { formatUsdFromPkr } from "@/lib/currency";
+import {
+  formatRoomCapacity,
+  getRoomTotalCapacity,
+  getRoomTotalCount,
+  isSystemRoomTag,
+} from "@/utils/room-inventory";
 
 export type Room = {
   id: string;
@@ -32,7 +38,7 @@ export default function AccommodationsClient({ initialRooms }: { initialRooms: R
   let filtered = (initialRooms || []).filter((room) => {
     const matchesSearch = room.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (room.description && room.description.toLowerCase().includes(searchTerm.toLowerCase()));
-    const matchesGuests = minGuests === 0 || (room.capacity && room.capacity >= minGuests);
+    const matchesGuests = minGuests === 0 || getRoomTotalCapacity(room) >= minGuests;
     return matchesSearch && matchesGuests;
   });
 
@@ -122,6 +128,9 @@ export default function AccommodationsClient({ initialRooms }: { initialRooms: R
                 <div className="absolute top-4 left-4 bg-primary text-white px-3 py-1 font-jost text-[14px]">
                   Luxury Suite
                 </div>
+                <div className="absolute top-4 right-4 bg-black/80 text-[#d7b56d] px-3 py-1 font-jost text-[13px] font-medium">
+                  {getRoomTotalCount(room)} {getRoomTotalCount(room) === 1 ? "Room" : "Rooms"}
+                </div>
               </div>
               <div className="p-[32px] flex flex-col flex-1">
                 <div className="font-jost text-[16px] text-muted mb-2">
@@ -131,13 +140,22 @@ export default function AccommodationsClient({ initialRooms }: { initialRooms: R
                   </span>{" "}
                   / night
                 </div>
-                <h3 className="font-marcellus text-[32px] text-primary mb-4 leading-[1.3]">{room.title}</h3>
+                <h3 className="font-marcellus text-[32px] text-primary mb-2 leading-[1.3]">{room.title}</h3>
+                <div className="flex flex-wrap items-center gap-3 text-[14px] font-jost text-muted mb-4">
+                  <span className="inline-flex items-center gap-1.5 text-primary font-medium">
+                    <Users size={15} className="text-accent" /> {formatRoomCapacity(room)}
+                  </span>
+                  <span>•</span>
+                  <span className="inline-flex items-center gap-1.5 text-primary font-medium">
+                    <DoorOpen size={15} className="text-accent" /> {getRoomTotalCount(room)} {getRoomTotalCount(room) === 1 ? "Room" : "Rooms"} in Category
+                  </span>
+                </div>
                 <p className="font-jost text-[18px] text-muted mb-8 leading-[1.66] line-clamp-3">
                   {room.description || "Experience refined elegance and modern comfort in our signature luxury suites."}
                 </p>
                 <div className="flex flex-wrap items-center gap-5 text-accent mb-10">
                   {room.amenities
-                      ?.filter((a: any) => typeof a === 'string' ? (!a.startsWith("total_rooms:") && !a.startsWith("ical_url:")) : true)
+                      ?.filter((a: any) => !isSystemRoomTag(a))
                       .slice(0, 4)
                       .map((amenity: any, idx: number) => {
                         const parsed = parseAmenity(amenity);

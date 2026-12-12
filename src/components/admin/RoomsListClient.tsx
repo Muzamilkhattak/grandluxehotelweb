@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { getRoomTotalCount } from "@/utils/room-inventory";
+import { getRoomTotalCount, formatRoomCapacity } from "@/utils/room-inventory";
 import { deleteRoomAction } from "@/app/actions/admin-rooms";
 import { 
   CheckCircle2, 
@@ -131,7 +131,7 @@ export default function RoomsListClient({ initialRooms }: { initialRooms: RoomIt
                 <div className="p-4">
                   <h3 className="text-sm font-semibold text-zinc-900 truncate">{room.title}</h3>
                   <div className="mt-1 text-xs text-zinc-500">
-                    Up to {room.capacity || room.capacity_guests || 2} guests • {room.bed_type || "King bed"}
+                    {formatRoomCapacity(room)} • {room.bed_type || "King bed"}
                   </div>
                   <div className="mt-2 text-sm font-semibold text-zinc-900 tabular-nums">
                     PKR {Number(room.price_per_night || 0).toLocaleString()} 

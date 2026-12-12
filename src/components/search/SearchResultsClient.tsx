@@ -1,10 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatUsdFromPkr } from "@/lib/currency";
+import {
+  formatRoomCapacity,
+  getRoomTotalCount,
+  isSystemRoomTag,
+} from "@/utils/room-inventory";
 import { 
   User,
   Users, 
@@ -17,7 +22,8 @@ import {
   Search, 
   ShieldCheck, 
   Clock, 
-  SlidersHorizontal 
+  SlidersHorizontal,
+  DoorOpen
 } from "lucide-react";
 import { parseAmenity, getAmenityIcon } from "@/components/ui/AmenityIcon";
 
@@ -35,6 +41,7 @@ export type SearchRoom = {
   gallery_urls?: string[];
   amenities?: string[];
   total_rooms?: number;
+  available_rooms?: number;
 };
 
 interface SearchResultsClientProps {
@@ -85,6 +92,13 @@ export default function SearchResultsClient({
   const [adults, setAdults] = useState(initialAdults);
   const [children, setChildren] = useState(initialChildren);
 
+  useEffect(() => {
+    setCheckIn(safeInitialIn);
+    setCheckOut(safeInitialOut);
+    setAdults(initialAdults);
+    setChildren(initialChildren);
+  }, [safeInitialIn, safeInitialOut, initialAdults, initialChildren]);
+
   const totalGuests = adults + children;
 
   const calculateNights = (inDate: string, outDate: string) => {
@@ -119,7 +133,9 @@ export default function SearchResultsClient({
   };
 
   const renderRoomCard = (room: SearchRoom, isRecommended = false, isBooked = false) => {
-    const roomCapacity = room.capacity || room.capacity_guests || 2;
+    const totalRoomsInCategory = getRoomTotalCount(room);
+    const availableRooms = typeof room.available_rooms === "number" ? room.available_rooms : totalRoomsInCategory;
+    const capacityLabel = formatRoomCapacity(room);
     const totalStayPrice = room.price_per_night * nights;
 
     return (
@@ -153,7 +169,7 @@ export default function SearchResultsClient({
           {isRecommended && (
             <div className="absolute top-4 left-4 z-10 bg-[#000000] text-[#d7b56d] border border-[#d7b56d] px-3.5 py-1.5 rounded-full text-[12px] font-jost font-semibold uppercase tracking-wider shadow-lg flex items-center gap-1.5">
               <Sparkles size={13} className="text-[#d7b56d]" />
-              Recommended for your party ({totalGuests} Guests)
+              Recommended ({adults} {adults === 1 ? "Adult" : "Adults"}{children > 0 ? `, ${children} ${children === 1 ? "Child" : "Children"}` : ""})
             </div>
           )}
 
@@ -166,9 +182,13 @@ export default function SearchResultsClient({
           {/* Bottom Shadow Gradient */}
           <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/80 to-transparent pointer-events-none" />
           
-          <div className="absolute bottom-3 left-4 text-white font-jost text-[13px] flex items-center gap-3">
+          <div className="absolute bottom-3 left-4 text-white font-jost text-[13px] flex flex-wrap items-center gap-3">
             <span className="flex items-center gap-1">
-              <Users size={14} className="text-[#d7b56d]" /> Up to {roomCapacity} Guests
+              <Users size={14} className="text-[#d7b56d]" /> {capacityLabel}
+            </span>
+            <span>•</span>
+            <span className="flex items-center gap-1">
+              <DoorOpen size={14} className="text-[#d7b56d]" /> {totalRoomsInCategory} {totalRoomsInCategory === 1 ? "Room" : "Rooms"}
             </span>
             {room.bed_type && (
               <>
@@ -218,7 +238,13 @@ export default function SearchResultsClient({
             {/* Room Features Pills */}
             <div className="mt-4 flex flex-wrap gap-2 text-[13px] font-jost text-gray-700">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-gray-100 rounded-md font-medium text-gray-800">
-                <User size={14} className="text-[#8f6618] shrink-0" strokeWidth={2.2} /> Max Capacity: {roomCapacity} {roomCapacity === 1 ? 'Guest' : 'Guests'}
+                <User size={14} className="text-[#8f6618] shrink-0" strokeWidth={2.2} /> {capacityLabel}
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 border border-amber-200/70 rounded-md font-medium text-amber-900">
+                <DoorOpen size={14} className="text-[#8f6618] shrink-0" />
+                {isBooked
+                  ? `0 of ${totalRoomsInCategory} ${totalRoomsInCategory === 1 ? "Room" : "Rooms"} Available`
+                  : `${availableRooms} of ${totalRoomsInCategory} ${totalRoomsInCategory === 1 ? "Room" : "Rooms"} Available`}
               </span>
               {Number(room.size_sqft) > 0 && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-gray-100 rounded-md">
@@ -237,7 +263,7 @@ export default function SearchResultsClient({
                 };
 
                 const parsedAmenities = room.amenities
-                  .filter((a: any) => typeof a === 'string' ? (!a.startsWith('total_rooms:') && !a.startsWith('ical_url:')) : true)
+                  .filter((a: any) => !isSystemRoomTag(a))
                   .map((a) => parseAmenity(a))
                   .filter((a) => a.name && a.name.trim().length > 0)
                   .sort((a, b) => getPriority(a.name) - getPriority(b.name))
@@ -392,7 +418,8 @@ export default function SearchResultsClient({
       {/* Results Header Notice */}
       <div className="mb-8">
         <h1 className="font-marcellus text-3xl sm:text-4xl text-gray-900 font-normal mb-2">
-          Suites Available for {totalGuests} {totalGuests === 1 ? "Guest" : "Guests"}
+          Suites Available for {adults} {adults === 1 ? "Adult" : "Adults"}
+          {children > 0 ? `, ${children} ${children === 1 ? "Child" : "Children"}` : ""}
         </h1>
         <p className="font-jost text-gray-600 text-base">
           {checkIn && checkOut ? (
@@ -415,8 +442,9 @@ export default function SearchResultsClient({
             <h2 className="font-marcellus text-2xl text-gray-900 font-medium">
               Recommended For Your Party
             </h2>
-            <p className="font-jost text-sm text-gray-500">
-              Suites with capacity for {totalGuests}+ guests that are fully available for your stay dates.
+              <p className="font-jost text-sm text-gray-500">
+              Suites accommodating {adults} {adults === 1 ? "adult" : "adults"}
+              {children > 0 ? ` and ${children} ${children === 1 ? "child" : "children"}` : ""} that are available for your stay dates.
             </p>
           </div>
         </div>

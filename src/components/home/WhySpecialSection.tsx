@@ -93,8 +93,8 @@ export default function WhySpecialSection() {
   }, []);
 
   return (
-    <section 
-      ref={sectionRef} 
+    <section
+      ref={sectionRef}
       className="py-16 sm:py-24 md:py-32 bg-[#000000] text-[#FFFFFF] relative overflow-hidden"
       style={{ perspective: 1200 }}
     >
@@ -103,9 +103,9 @@ export default function WhySpecialSection() {
       <div className="absolute bottom-1/4 right-10 w-96 h-96 bg-[#d7b56d]/10 rounded-full blur-[140px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 relative z-10">
-        
+
         {/* Header with 3D Entrance */}
-        <div 
+        <div
           className="text-center max-w-3xl mx-auto mb-10 sm:mb-16 md:mb-20"
         >
           <motion.div
@@ -127,7 +127,7 @@ export default function WhySpecialSection() {
         </div>
 
         {/* Bento Grid with 3D Tilt Cards & Preserved Depth */}
-        <div 
+        <div
           className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6"
         >
           {features.map((feature, idx) => (
@@ -139,15 +139,15 @@ export default function WhySpecialSection() {
                   style={{ transformStyle: "preserve-3d" }}
                 >
                   {/* Horizontal Curtain Reveal Wrap with CSS clipPath */}
-                  <div 
+                  <div
                     className="curtain-reveal-wrap absolute inset-0 w-full h-full overflow-hidden"
                     style={{ clipPath: "inset(0% 100% 0% 0%)" }}
                   >
                     <div className="curtain-reveal-img relative w-full h-full transform will-change-transform">
-                      <Image 
-                        src={feature.image} 
-                        alt={feature.title} 
-                        fill 
+                      <Image
+                        src={feature.image}
+                        alt={feature.title}
+                        fill
                         className="object-cover opacity-65 group-hover:scale-110 group-hover:opacity-40 transition-all duration-1000 ease-[0.16,1,0.3,1]"
                       />
                     </div>
@@ -155,9 +155,9 @@ export default function WhySpecialSection() {
 
                   {/* Ambient overlay gradient */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-transparent pointer-events-none" />
-                  
+
                   {/* Card Content with 3D Z-Depth Pop */}
-                  <div 
+                  <div
                     className="absolute inset-0 p-6 sm:p-8 md:p-10 flex flex-col justify-end pointer-events-none"
                     style={{ transform: "translateZ(30px)" }}
                   >
@@ -167,7 +167,7 @@ export default function WhySpecialSection() {
                     <h3 className="font-marcellus text-2xl sm:text-[28px] md:text-[32px] text-[#FFFFFF] mb-2 sm:mb-3 transform translate-y-0 md:translate-y-6 md:group-hover:translate-y-0 transition-transform duration-500 ease-out drop-shadow-md">
                       {feature.title}
                     </h3>
-                    
+
                     {/* Expandable description wrapper */}
                     <div className="grid grid-rows-[1fr] md:grid-rows-[0fr] md:group-hover:grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-out">
                       <div className="overflow-hidden">

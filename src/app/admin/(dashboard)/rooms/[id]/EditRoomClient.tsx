@@ -9,6 +9,7 @@ import { syncRoomIcalAction } from "@/app/actions/ical";
 import { createClient } from "@/utils/supabase/client";
 import RoomAmenitiesManager from "@/components/admin/RoomAmenitiesManager";
 import { parseAmenity } from "@/components/ui/AmenityIcon";
+import { getRoomTotalCount, getRoomMaxAdults, getRoomMaxChildren, isSystemRoomTag } from "@/utils/room-inventory";
 
 export default function EditRoomClient({ initialRoom }: { initialRoom: any }) {
   const router = useRouter();
@@ -54,12 +55,7 @@ export default function EditRoomClient({ initialRoom }: { initialRoom: any }) {
     }
   };
 
-  const getRoomTotalCount = (room: any) => {
-    if (!room?.amenities || !Array.isArray(room.amenities)) return 1;
-    const countTag = room.amenities.find((a: string) => a.startsWith('total_rooms:'));
-    if (countTag) return parseInt(countTag.split(':')[1], 10) || 1;
-    return 1;
-  };
+
 
   const handleFeaturedSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -233,7 +229,7 @@ export default function EditRoomClient({ initialRoom }: { initialRoom: any }) {
         : []);
 
   const parsedInitialAmenities = rawAmenitiesList
-    .filter((a: any) => typeof a === 'string' ? (!a.startsWith("total_rooms:") && !a.startsWith("ical_url:")) : true)
+    .filter((a: any) => !isSystemRoomTag(a))
     .map(parseAmenity);
 
   return (
@@ -306,13 +302,25 @@ export default function EditRoomClient({ initialRoom }: { initialRoom: any }) {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-[13px] font-semibold text-zinc-900">Guest Capacity (Max Persons)</label>
+                <label className="text-[13px] font-semibold text-zinc-900">Adults Capacity</label>
                 <input 
-                  name="capacity" 
+                  name="max_adults" 
                   type="number" 
                   required 
                   min={1}
-                  defaultValue={initialRoom.capacity}
+                  defaultValue={getRoomMaxAdults(initialRoom)}
+                  className="w-full bg-white border border-zinc-200 rounded-lg px-3 py-1.5 text-[13px] text-zinc-700 focus:outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[13px] font-semibold text-zinc-900">Children Capacity</label>
+                <input 
+                  name="max_children" 
+                  type="number" 
+                  required 
+                  min={0}
+                  defaultValue={getRoomMaxChildren(initialRoom)}
                   className="w-full bg-white border border-zinc-200 rounded-lg px-3 py-1.5 text-[13px] text-zinc-700 focus:outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
                 />
               </div>

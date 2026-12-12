@@ -4,8 +4,9 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import BookingModal from "@/components/booking/BookingModal";
-import { ChevronLeft, ChevronRight, CalendarX, User, ArrowDown } from "lucide-react";
+import { ChevronLeft, ChevronRight, CalendarX, User, ArrowDown, DoorOpen } from "lucide-react";
 import { formatUsdFromPkr } from "@/lib/currency";
+import { formatRoomCapacity, getRoomTotalCount } from "@/utils/room-inventory";
 
 export type Room = {
   id: string;
@@ -65,19 +66,7 @@ function getRoomPreviewImages(room: Room): string[] {
   return list.map((src) => optimizeImageUrl(src, 680));
 }
 
-function getRoomPersons(room: Room): string {
-  if (room.capacity) {
-    return `${room.capacity} Person${room.capacity > 1 ? "s" : ""}`;
-  }
-  const titleLower = (room.title || "").toLowerCase();
-  if (titleLower.includes("family") || titleLower.includes("presidential") || titleLower.includes("penthouse")) {
-    return "4 Persons";
-  }
-  if (titleLower.includes("executive") || titleLower.includes("triple") || titleLower.includes("suite")) {
-    return "3 Persons";
-  }
-  return "2 Persons";
-}
+
 
 function formatRoomPrice(price: number | undefined | null): string {
   if (price === undefined || price === null) return "PKR 0";
@@ -329,12 +318,18 @@ const RoomCardItem = React.memo(function RoomCardItem({
               )}
             </h3>
 
-            {/* Capacity & Bed Type Pill Row */}
-            <div className="flex items-center gap-2 my-1.5 sm:my-2">
+            {/* Capacity, Room Count & Bed Type Pill Row */}
+            <div className="flex flex-wrap items-center gap-2 my-1.5 sm:my-2">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1b1c20] border border-white/5 text-white">
                 <User size={11} className="text-white/80 shrink-0" />
                 <span className="font-jost text-[11px] sm:text-xs font-medium tracking-wide">
-                  {getRoomPersons(room)}
+                  {formatRoomCapacity(room)}
+                </span>
+              </div>
+              <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#1b1c20] border border-[#d7b56d]/25 text-[#d7b56d]">
+                <DoorOpen size={11} className="shrink-0" />
+                <span className="font-jost text-[11px] sm:text-xs font-medium tracking-wide">
+                  {getRoomTotalCount(room)} {getRoomTotalCount(room) === 1 ? "Room" : "Rooms"}
                 </span>
               </div>
               {room.bed_type && (

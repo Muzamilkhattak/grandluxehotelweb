@@ -240,13 +240,25 @@ export default function NewRoomPage() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-[13px] font-semibold text-zinc-900">Guest Capacity (Max Persons)</label>
+                <label className="text-[13px] font-semibold text-zinc-900">Adults Capacity</label>
                 <input 
-                  name="capacity" 
+                  name="max_adults" 
                   type="number" 
                   required 
                   min={1}
                   defaultValue={2}
+                  className="w-full bg-white border border-zinc-200 rounded-lg px-3 py-1.5 text-[13px] text-zinc-700 focus:outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[13px] font-semibold text-zinc-900">Children Capacity</label>
+                <input 
+                  name="max_children" 
+                  type="number" 
+                  required 
+                  min={0}
+                  defaultValue={0}
                   className="w-full bg-white border border-zinc-200 rounded-lg px-3 py-1.5 text-[13px] text-zinc-700 focus:outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
                 />
               </div>

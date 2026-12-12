@@ -3,11 +3,17 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Check, Coffee, Bath, Shield, Wind, Maximize, Users, BedDouble } from "lucide-react";
+import { ArrowLeft, Check, Coffee, Bath, Shield, Wind, Maximize, Users, BedDouble, DoorOpen } from "lucide-react";
 import RoomGallery from "@/components/rooms/RoomGallery";
 import BookingWidget from "@/components/booking/BookingWidget";
 import { AmenityIcon, parseAmenity, AmenityItem } from "@/components/ui/AmenityIcon";
 import { formatUsdFromPkr } from "@/lib/currency";
+import {
+  formatRoomCapacity,
+  getRoomTotalCapacity,
+  getRoomTotalCount,
+  isSystemRoomTag,
+} from "@/utils/room-inventory";
 import { Metadata } from "next";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -89,9 +95,12 @@ export default async function RoomDetailPage({ params }: { params: Promise<{ slu
         : []);
 
   const amenitiesList: AmenityItem[] = (rawAmenities || [])
-    .filter((a: any) => typeof a === 'string' ? (!a.startsWith('total_rooms:') && !a.startsWith('ical_url:')) : true)
+    .filter((a: any) => !isSystemRoomTag(a))
     .map(parseAmenity)
     .filter((a: AmenityItem) => a.name && a.name.trim().length > 0);
+
+  const totalRoomsInCategory = getRoomTotalCount(room);
+  const totalCapacity = getRoomTotalCapacity(room);
 
   let roomImages: string[] = Array.isArray(room.images) && room.images.length > 0 
     ? [...room.images.filter(Boolean)] 
@@ -113,7 +122,7 @@ export default async function RoomDetailPage({ params }: { params: Promise<{ slu
     },
     occupancy: {
       "@type": "QuantitativeValue",
-      maxValue: room.capacity || 2,
+      maxValue: totalCapacity,
     },
     amenityFeature: amenitiesList.map((a: AmenityItem) => ({
       "@type": "LocationFeatureSpecification",
@@ -163,7 +172,10 @@ export default async function RoomDetailPage({ params }: { params: Promise<{ slu
             
             <div className="flex flex-wrap gap-4">
               <div className="flex items-center gap-2.5 bg-white border border-[#d7b56d]/20 px-5 py-2.5 text-[12px] uppercase tracking-[0.1em] text-[#000000] shadow-sm">
-                <Users size={16} className="text-[#d7b56d]" /> Up to {room.capacity} Guests
+                <Users size={16} className="text-[#d7b56d]" /> {formatRoomCapacity(room)}
+              </div>
+              <div className="flex items-center gap-2.5 bg-white border border-[#d7b56d]/20 px-5 py-2.5 text-[12px] uppercase tracking-[0.1em] text-[#000000] shadow-sm">
+                <DoorOpen size={16} className="text-[#d7b56d]" /> {totalRoomsInCategory} {totalRoomsInCategory === 1 ? "Room" : "Rooms"} in Category
               </div>
               {Number(room.size_sqft) > 0 && (
                 <div className="flex items-center gap-2.5 bg-white border border-[#d7b56d]/20 px-5 py-2.5 text-[12px] uppercase tracking-[0.1em] text-[#000000] shadow-sm">

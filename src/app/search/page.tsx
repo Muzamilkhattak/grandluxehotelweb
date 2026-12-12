@@ -2,7 +2,11 @@ import { Suspense } from "react";
 import { createClient } from "@/utils/supabase/server";
 import { cookies } from "next/headers";
 import SearchResultsClient, { SearchRoom } from "@/components/search/SearchResultsClient";
-import { getRoomTotalCount } from "@/utils/room-inventory";
+import {
+  doesRoomFitParty,
+  getRoomTotalCapacity,
+  getRoomTotalCount,
+} from "@/utils/room-inventory";
 import { Loader2 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -37,8 +41,10 @@ export default async function SearchPage({
 
   const checkin = (rawCheckin && rawCheckin >= defaultCheckIn) ? rawCheckin : defaultCheckIn;
   const checkout = (rawCheckout && rawCheckout > checkin) ? rawCheckout : defaultCheckOut;
-  const adults = parseInt((resolvedParams.adults as string) || "2", 10) || 2;
-  const children = parseInt((resolvedParams.children as string) || "0", 10) || 0;
+  const parsedAdults = parseInt((resolvedParams.adults as string) || "2", 10);
+  const adults = !isNaN(parsedAdults) && parsedAdults > 0 ? parsedAdults : 2;
+  const parsedChildren = parseInt((resolvedParams.children as string) || "0", 10);
+  const children = !isNaN(parsedChildren) && parsedChildren >= 0 ? parsedChildren : 0;
   const totalGuests = adults + children;
 
   const cookieStore = await cookies();
@@ -53,7 +59,7 @@ export default async function SearchPage({
   const rooms: SearchRoom[] = rawRooms || [];
 
   // 2. Fetch overlapping bookings for date range
-  let unavailableRoomIds = new Set<string>();
+  const bookedCountsByRoom: Record<string, number> = {};
 
   if (checkin && checkout && new Date(checkout) > new Date(checkin)) {
     const { data: overlappingBookings } = await supabase
@@ -64,16 +70,8 @@ export default async function SearchPage({
       .gt("check_out", checkin);
 
     if (overlappingBookings) {
-      const counts: Record<string, number> = {};
       overlappingBookings.forEach((b) => {
-        counts[b.room_id] = (counts[b.room_id] || 0) + 1;
-      });
-
-      rooms.forEach((r) => {
-        const capacityRooms = getRoomTotalCount(r);
-        if ((counts[r.id] || 0) >= capacityRooms) {
-          unavailableRoomIds.add(r.id);
-        }
+        bookedCountsByRoom[b.room_id] = (bookedCountsByRoom[b.room_id] || 0) + 1;
       });
     }
   }
@@ -84,25 +82,32 @@ export default async function SearchPage({
   const bookedRooms: SearchRoom[] = [];
 
   rooms.forEach((room) => {
-    const isBooked = unavailableRoomIds.has(room.id);
-    if (isBooked) {
-      bookedRooms.push(room);
+    const totalRoomsInCategory = getRoomTotalCount(room);
+    const bookedCount = bookedCountsByRoom[room.id] || 0;
+    const availableRooms = Math.max(0, totalRoomsInCategory - bookedCount);
+    const enrichedRoom: SearchRoom = {
+      ...room,
+      total_rooms: totalRoomsInCategory,
+      available_rooms: availableRooms,
+    };
+
+    if (availableRooms <= 0) {
+      bookedRooms.push(enrichedRoom);
       return;
     }
 
-    const roomCapacity = room.capacity || room.capacity_guests || 2;
-    if (roomCapacity >= totalGuests) {
-      recommendedRooms.push(room);
+    if (doesRoomFitParty(enrichedRoom, adults, children)) {
+      recommendedRooms.push(enrichedRoom);
     } else {
-      otherRooms.push(room);
+      otherRooms.push(enrichedRoom);
     }
   });
 
-  // Sort recommended rooms so the closest fit (or highest value) comes first
+  // Sort recommended rooms so the closest fit comes first, then by nightly rate
   recommendedRooms.sort((a, b) => {
-    const capA = a.capacity || a.capacity_guests || 2;
-    const capB = b.capacity || b.capacity_guests || 2;
-    return capA - capB;
+    const capDiff = getRoomTotalCapacity(a) - getRoomTotalCapacity(b);
+    if (capDiff !== 0) return capDiff;
+    return Number(a.price_per_night || 0) - Number(b.price_per_night || 0);
   });
 
   return (
